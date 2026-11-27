@@ -1,0 +1,105 @@
+{
+  "target": "rating >= 4",
+  "primary_metric": "macro NDCG@10 over user-and-second cohorts with mixed labels",
+  "split_rule": "approximate 70/15/15 chronological rows; cutoff ties go to the later period",
+  "feature_protocol": "strictly earlier observed ratings, including earlier holdout events",
+  "candidate_protocol": "movies rated by the same user in the same recorded second",
+  "selection": "highest validation NDCG@10 among the fitted models; both fitted on train only",
+  "baseline": {
+    "method": "historical movie mean shrunk toward the train-only global mean",
+    "pseudocount": 20,
+    "train_mean": 3.601880470303252,
+    "tie_break": "historical rating count descending, then item ID ascending"
+  },
+  "splits": {
+    "train": {
+      "rows": 700144,
+      "positive_rows": 407877,
+      "first_timestamp_utc": "2000-04-25T23:05:32+00:00",
+      "last_timestamp_utc": "2000-11-22T03:06:09+00:00"
+    },
+    "validation": {
+      "rows": 150033,
+      "positive_rows": 84252,
+      "first_timestamp_utc": "2000-11-22T03:06:26+00:00",
+      "last_timestamp_utc": "2000-12-10T04:20:42+00:00"
+    },
+    "test": {
+      "rows": 150032,
+      "positive_rows": 83152,
+      "first_timestamp_utc": "2000-12-10T04:20:54+00:00",
+      "last_timestamp_utc": "2003-02-28T17:49:50+00:00"
+    }
+  },
+  "model_features": [
+    "user_log_count",
+    "item_log_count",
+    "user_mean",
+    "item_mean",
+    "genre_affinity",
+    "genre=Action",
+    "genre=Adventure",
+    "genre=Animation",
+    "genre=Children's",
+    "genre=Comedy",
+    "genre=Crime",
+    "genre=Documentary",
+    "genre=Drama",
+    "genre=Fantasy",
+    "genre=Film-Noir",
+    "genre=Horror",
+    "genre=Musical",
+    "genre=Mystery",
+    "genre=Romance",
+    "genre=Sci-Fi",
+    "genre=Thriller",
+    "genre=War",
+    "genre=Western"
+  ],
+  "validation": {
+    "coverage": {
+      "users": 1352,
+      "eligible_users": 1131,
+      "groups": 67260,
+      "eligible_groups": 18352,
+      "groups_positive_only": 28794,
+      "groups_negative_only": 20114,
+      "candidate_rows": 150033,
+      "eligible_candidate_rows": 67495,
+      "eligible_positive_rows": 35217,
+      "eligible_group_median_candidates": 3.0,
+      "eligible_groups_with_at_least_10_candidates": 236
+    },
+    "ndcg_at_10": {
+      "historical_movie_mean": 0.8506352405654991,
+      "logistic_regression": 0.853494703394246,
+      "hist_gradient_boosting": 0.8537364577252802
+    }
+  },
+  "selected_model": "hist_gradient_boosting",
+  "test": {
+    "coverage": {
+      "users": 1512,
+      "eligible_users": 1199,
+      "groups": 88347,
+      "eligible_groups": 14707,
+      "groups_positive_only": 41374,
+      "groups_negative_only": 32266,
+      "candidate_rows": 150032,
+      "eligible_candidate_rows": 48119,
+      "eligible_positive_rows": 24840,
+      "eligible_group_median_candidates": 3.0,
+      "eligible_groups_with_at_least_10_candidates": 115
+    },
+    "ndcg_at_10": {
+      "historical_movie_mean": 0.8503620803117986,
+      "hist_gradient_boosting": 0.8530110360792562
+    },
+    "delta_vs_baseline": 0.002648955767457719,
+    "delta_95pct_user_bootstrap_interval": [
+      0.0003925991435910434,
+      0.0048182298387416805
+    ],
+    "bootstrap_replicates": 1000
+  }
+}

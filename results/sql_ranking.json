@@ -1,0 +1,48 @@
+{
+  "metric": "Macro NDCG@10 on mixed-label user × recorded-second cohorts",
+  "selection": "Highest validation NDCG@10; test compares the chosen rule with the fixed baseline.",
+  "validation_start": 974862386,
+  "test_start": 976422054,
+  "selected_method": "recent_and_genre",
+  "validation": {
+    "genre_affinity": {
+      "mixed_groups": 18352,
+      "users": 1131,
+      "candidate_rows": 67495,
+      "ndcg_at_10": 0.8528364836584976
+    },
+    "historical_movie_mean": {
+      "mixed_groups": 18352,
+      "users": 1131,
+      "candidate_rows": 67495,
+      "ndcg_at_10": 0.8506352405654991
+    },
+    "recent_and_genre": {
+      "mixed_groups": 18352,
+      "users": 1131,
+      "candidate_rows": 67495,
+      "ndcg_at_10": 0.8535817815345085
+    },
+    "recent_movie_mean": {
+      "mixed_groups": 18352,
+      "users": 1131,
+      "candidate_rows": 67495,
+      "ndcg_at_10": 0.8511781644060776
+    }
+  },
+  "test": {
+    "historical_movie_mean": {
+      "mixed_groups": 14707,
+      "users": 1199,
+      "candidate_rows": 48119,
+      "ndcg_at_10": 0.8503620803117986
+    },
+    "recent_and_genre": {
+      "mixed_groups": 14707,
+      "users": 1199,
+      "candidate_rows": 48119,
+      "ndcg_at_10": 0.8506315121765006
+    }
+  },
+  "delta_vs_baseline": 0.00026943186470196334
+}

@@ -1,0 +1,334 @@
+{
+  "mode": "full",
+  "versions": {
+    "python": "3.12.10",
+    "sqlite": "3.49.1",
+    "model_dependencies": {
+      "numpy": "2.2.6",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.6.1",
+      "scipy": "1.15.3",
+      "threadpoolctl": "3.6.0"
+    }
+  },
+  "source_sha256": {
+    "lab.py": "39a3502fa09523fb9b54e70e770b22558c6368eaa8496f6b0ec42cfe7d2464da",
+    "data.py": "1c0f0b31a6943fe4202092256532acf05f19d55d1caf9d4b877f16492943bdb3",
+    "analytics.sql": "b062f054df3934691c03af42ba56505b64388cd535587e67e9865f26a142e19c",
+    "features.sql": "840cc7b689620808f793985143e16fea394436ad1049544767427b527ce5d44f",
+    "sql_rank.py": "225df0e7488e40728bfef621cdb9dfad7035477b16aa481dde970d14226de9fb",
+    "ranking.sql": "c81ee25b628cfcd5421d66cf12ba84af2e37d2c3d529ba28a60fa973bbb99d09",
+    "item_history.sql": "0dcf3bd6f0f3e08c24c87ba3b988213c5e919f1ca790dfce41b2ce569344a53d",
+    "train.py": "e8c0d8b917ef3ff66eba28321186e1a85e55da096f1e9c9b0ba70d9ba9152313",
+    "requirements.txt": "9caf79d5f34ffaf8c1d7c1cdaf3e6e12f7e7093203d9234494a155283a08d65b"
+  },
+  "dataset": {
+    "archive_url": "https://files.grouplens.org/datasets/movielens/ml-1m.zip",
+    "archive_sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+    "archive_bytes": 5917549,
+    "ratings": 1000209,
+    "rating_users": 6040,
+    "catalog_movies": 3883,
+    "movie_genre_links": 6408,
+    "genres": 18,
+    "first_rating_utc": "2000-04-25T23:05:32+00:00",
+    "last_rating_utc": "2003-02-28T17:49:50+00:00"
+  },
+  "item_history_index": {
+    "indexes": {
+      "ratings_by_timestamp": "timestamp",
+      "ratings_by_item_timestamp": "item_id, timestamp",
+      "ratings_by_user_timestamp": "user_id, timestamp"
+    },
+    "example_sql": "-- Movie history available before a given point in time.\n-- The composite index can seek by item_id and bound a range by timestamp.\nSELECT COUNT(*) AS prior_ratings, AVG(rating) AS prior_mean\nFROM ratings\nWHERE item_id = :item_id AND timestamp < :as_of_timestamp;",
+    "example_parameters": {
+      "item_id": 134,
+      "as_of_timestamp": 974862386
+    },
+    "example_result": {
+      "prior_ratings": 2,
+      "prior_mean": 4.0
+    },
+    "plan_before": [
+      "SCAN ratings"
+    ],
+    "plan_after": [
+      "SEARCH ratings USING INDEX ratings_by_item_timestamp (item_id=? AND timestamp<?)"
+    ],
+    "timing": {
+      "scope": "Local SQLite batch after one warmup per phase. Index creation is excluded.",
+      "platform": "Windows",
+      "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+      "index": "ratings_by_item_timestamp",
+      "workload": "Stratified by total rating count; one movie per equal-sized part, three time cutoffs.",
+      "queries_per_batch": 48,
+      "cutoffs_utc": [
+        "2000-11-22T03:06:26+00:00",
+        "2000-12-10T04:20:54+00:00",
+        "2003-02-28T17:49:51+00:00"
+      ],
+      "equal_results": 48,
+      "before_batch_ms": [
+        1376.679900000454,
+        1301.652300000569,
+        1300.9500000007392
+      ],
+      "after_batch_ms": [
+        23.227600000609527,
+        21.31100000042352,
+        21.160199999940232
+      ],
+      "before_median_ms": 1301.652300000569,
+      "after_median_ms": 21.31100000042352,
+      "ratio_of_medians": 61.07889352797621
+    }
+  },
+  "split_boundaries": {
+    "validation_start": {
+      "unix_seconds": 974862386,
+      "utc": "2000-11-22T03:06:26+00:00"
+    },
+    "test_start": {
+      "unix_seconds": 976422054,
+      "utc": "2000-12-10T04:20:54+00:00"
+    }
+  },
+  "analytics": {
+    "split_summary": {
+      "path": "analytics/split_summary.csv",
+      "columns": [
+        "split",
+        "first_timestamp_utc",
+        "last_timestamp_utc",
+        "ratings",
+        "active_users",
+        "rated_movies",
+        "positive_ratings",
+        "positive_rating_share"
+      ],
+      "rows": 3,
+      "sha256": "35e73f48951c8e6388d1228ebf501d5fcaaa7644a905e6abe3318bc47feb2343",
+      "query_plan": [
+        "SCAN ratings",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "USE TEMP B-TREE FOR count(DISTINCT)",
+        "USE TEMP B-TREE FOR count(DISTINCT)"
+      ]
+    },
+    "monthly_rating_activity": {
+      "path": "analytics/monthly_rating_activity.csv",
+      "columns": [
+        "month_start_utc",
+        "user_segment",
+        "active_users",
+        "ratings",
+        "ratings_per_active_user",
+        "positive_ratings",
+        "positive_rating_share",
+        "fully_observed_month"
+      ],
+      "rows": 49,
+      "sha256": "12bffc044efb25cbc7bdbeffc2482f0806a9b3ba536221d13055d2468384feed",
+      "query_plan": [
+        "CO-ROUTINE segmented_months",
+        "CO-ROUTINE (subquery-7)",
+        "CO-ROUTINE user_months",
+        "SCAN ratings USING INDEX ratings_by_user_timestamp",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "SCAN user_months",
+        "USE TEMP B-TREE FOR ORDER BY",
+        "SCAN (subquery-7)",
+        "MATERIALIZE observation",
+        "SCAN CONSTANT ROW",
+        "SCALAR SUBQUERY 1",
+        "SEARCH ratings USING COVERING INDEX ratings_by_timestamp",
+        "SCALAR SUBQUERY 2",
+        "SEARCH ratings USING COVERING INDEX ratings_by_timestamp",
+        "SCAN segmented_months",
+        "SCAN observation",
+        "USE TEMP B-TREE FOR GROUP BY"
+      ]
+    },
+    "weekly_cohort_retention": {
+      "path": "analytics/weekly_cohort_retention.csv",
+      "columns": [
+        "cohort_week_start_utc",
+        "followup_week_start_utc",
+        "cohort_users",
+        "returned_users",
+        "next_week_retention"
+      ],
+      "rows": 35,
+      "sha256": "15a379ebaa54a3df0454d76767066b3abff8a2c120f4ea19c3ffc79c457bd16d",
+      "query_plan": [
+        "CO-ROUTINE first_ratings",
+        "SCAN ratings USING COVERING INDEX ratings_by_user_timestamp",
+        "MATERIALIZE observation",
+        "SCAN CONSTANT ROW",
+        "SCALAR SUBQUERY 1",
+        "SEARCH ratings USING COVERING INDEX ratings_by_timestamp",
+        "SCALAR SUBQUERY 2",
+        "SEARCH ratings USING COVERING INDEX ratings_by_timestamp",
+        "SCAN first_ratings",
+        "SCAN o",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "CORRELATED SCALAR SUBQUERY 7",
+        "SEARCH r USING COVERING INDEX ratings_by_user_timestamp (user_id=? AND timestamp>? AND timestamp<?)",
+        "CORRELATED SCALAR SUBQUERY 7",
+        "SEARCH r USING COVERING INDEX ratings_by_user_timestamp (user_id=? AND timestamp>? AND timestamp<?)"
+      ]
+    },
+    "test_item_history": {
+      "path": "analytics/test_item_history.csv",
+      "columns": [
+        "history_bucket",
+        "min_pretest_ratings",
+        "rated_movies",
+        "test_ratings",
+        "test_rating_share",
+        "positive_ratings",
+        "positive_rating_share"
+      ],
+      "rows": 4,
+      "sha256": "5f17693f172aef5ee103fb15b49be987436c64f94cd9e1f6e277d7b4c3ae559a",
+      "query_plan": [
+        "CO-ROUTINE (subquery-10)",
+        "CO-ROUTINE buckets",
+        "SCAN 4 CONSTANT ROWS",
+        "MATERIALIZE bucket_counts",
+        "CO-ROUTINE test_movies",
+        "SEARCH ratings USING INDEX ratings_by_item_timestamp (ANY(item_id) AND timestamp>?)",
+        "MATERIALIZE pretest_history",
+        "SEARCH ratings USING COVERING INDEX ratings_by_item_timestamp (ANY(item_id) AND timestamp<?)",
+        "SCAN t",
+        "BLOOM FILTER ON h (item_id=?)",
+        "SEARCH h USING AUTOMATIC COVERING INDEX (item_id=?) LEFT-JOIN",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "SCAN b",
+        "BLOOM FILTER ON c (min_pretest_ratings=?)",
+        "SEARCH c USING AUTOMATIC COVERING INDEX (min_pretest_ratings=?) LEFT-JOIN",
+        "SCAN (subquery-10)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    },
+    "test_popularity_concentration": {
+      "path": "analytics/test_popularity_concentration.csv",
+      "columns": [
+        "period",
+        "rated_movies",
+        "head_rated_movies",
+        "ratings",
+        "head_ratings",
+        "head_rating_share"
+      ],
+      "rows": 2,
+      "sha256": "1048e4927218d890f66a63d86ad2f17fcfbc5f069bcbfb6579eefb081b8f69b2",
+      "query_plan": [
+        "MERGE (UNION ALL)",
+        "LEFT",
+        "MATERIALIZE period_counts",
+        "MATERIALIZE item_counts",
+        "SCAN ratings USING COVERING INDEX ratings_by_item_timestamp",
+        "MATERIALIZE pretest_ranks",
+        "CO-ROUTINE (subquery-7)",
+        "CO-ROUTINE (subquery-8)",
+        "SCAN item_counts",
+        "SCAN (subquery-8)",
+        "USE TEMP B-TREE FOR ORDER BY",
+        "SCAN (subquery-7)",
+        "SCAN i",
+        "BLOOM FILTER ON pretest_ranks (item_id=?)",
+        "SEARCH pretest_ranks USING AUTOMATIC PARTIAL COVERING INDEX (item_id=?) LEFT-JOIN",
+        "SCAN period_counts",
+        "USE TEMP B-TREE FOR ORDER BY",
+        "RIGHT",
+        "SCAN period_counts",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    },
+    "genre_rating_shift": {
+      "path": "analytics/genre_rating_shift.csv",
+      "columns": [
+        "genre",
+        "pretest_rating_weight",
+        "test_rating_weight",
+        "pretest_share",
+        "test_share",
+        "share_change_percentage_points"
+      ],
+      "rows": 18,
+      "sha256": "d819df14f6cb3b8029e6f39e677bca20dd2ae89f90ab549479dcf01b3437c7c6",
+      "query_plan": [
+        "CO-ROUTINE genre_shares",
+        "CO-ROUTINE (subquery-6)",
+        "CO-ROUTINE genre_weights",
+        "CO-ROUTINE item_tag_counts",
+        "SCAN movie_genres USING COVERING INDEX sqlite_autoindex_movie_genres_1",
+        "MATERIALIZE item_counts",
+        "SCAN ratings USING COVERING INDEX ratings_by_item_timestamp",
+        "SCAN t",
+        "SEARCH g USING COVERING INDEX sqlite_autoindex_movie_genres_1 (item_id=?)",
+        "BLOOM FILTER ON i (item_id=?)",
+        "SEARCH i USING AUTOMATIC COVERING INDEX (item_id=?) LEFT-JOIN",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "SCAN genre_weights",
+        "SCAN (subquery-6)",
+        "SCAN genre_shares",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    }
+  },
+  "sql_ranking": {
+    "path": "sql_ranking.json",
+    "sha256": "8013d7cc93e7690ec8c0f6cb494fea38968ffa82f7514b79b7612e4413e728ec"
+  },
+  "strict_timestamp_self_test": "passed",
+  "features": {
+    "rows": 1000209,
+    "sha256": "ea4cb968cd0fd6f7ebe9d14b628e19bad4565b4b09e362e663add4c82ee2be1f",
+    "query_plan": [
+      "CO-ROUTINE rating_history",
+      "CO-ROUTINE (subquery-5)",
+      "CO-ROUTINE (subquery-6)",
+      "SCAN ratings USING INDEX ratings_by_item_timestamp",
+      "SCAN (subquery-6)",
+      "USE TEMP B-TREE FOR ORDER BY",
+      "SCAN (subquery-5)",
+      "MATERIALIZE genre_affinity",
+      "CO-ROUTINE genre_history",
+      "CO-ROUTINE (subquery-7)",
+      "SCAN r USING INDEX sqlite_autoindex_ratings_1",
+      "SEARCH g USING COVERING INDEX sqlite_autoindex_movie_genres_1 (item_id=?)",
+      "USE TEMP B-TREE FOR LAST 2 TERMS OF ORDER BY",
+      "SCAN (subquery-7)",
+      "SCAN genre_history",
+      "USE TEMP B-TREE FOR GROUP BY",
+      "SCAN a",
+      "BLOOM FILTER ON r (user_id=? AND item_id=?)",
+      "SEARCH r USING AUTOMATIC COVERING INDEX (user_id=? AND item_id=?)",
+      "SEARCH m USING INTEGER PRIMARY KEY (rowid=?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  },
+  "model_metrics": {
+    "path": "metrics.json",
+    "sha256": "3b439b4a75d73caa1c3e79f4b0307b735dd00564a21864de1b9666db7a185b26",
+    "threads": 4
+  },
+  "baseline_cross_check": {
+    "validation": {
+      "mixed_groups": 18352,
+      "users": 1131,
+      "candidate_rows": 67495,
+      "sql_ndcg_at_10": 0.8506352405654991,
+      "python_ndcg_at_10": 0.8506352405654991
+    },
+    "test": {
+      "mixed_groups": 14707,
+      "users": 1199,
+      "candidate_rows": 48119,
+      "sql_ndcg_at_10": 0.8503620803117986,
+      "python_ndcg_at_10": 0.8503620803117986
+    }
+  }
+}
