@@ -1,0 +1,112 @@
+{
+  "protocol": {
+    "target": "rating >= 4",
+    "metric": "macro NDCG@10 over user-and-second groups with both labels",
+    "comparison": "Same training pairs, preprocessing, MLP, optimizer steps, and batch order.",
+    "pointwise": "Mean binary cross-entropy across the two candidates in each pair.",
+    "pairwise": "Softplus of the negative logit minus the positive logit.",
+    "training_pairs": "All positive-negative pairs within each mixed TRAIN group. Each group has unit total weight before batching.",
+    "primary_evaluation": "Fixed validation comparison.",
+    "secondary_evaluation": "Retrospective evaluation on the previously used test split.",
+    "bootstrap": {
+      "unit": "user",
+      "replicates": 1000,
+      "seed": 42
+    }
+  },
+  "config": {
+    "epochs": 5,
+    "batch_size": 4096,
+    "hidden_units": [
+      64,
+      32
+    ],
+    "learning_rate": 0.002,
+    "optimizer": "Adam",
+    "threads": 4,
+    "device": "cpu",
+    "seed": 42
+  },
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.10.0+cpu",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scikit_learn": "1.6.1"
+  },
+  "splits": {
+    "train": {
+      "rows": 700144,
+      "positive_rows": 407877,
+      "first_timestamp_utc": "2000-04-25T23:05:32+00:00",
+      "last_timestamp_utc": "2000-11-22T03:06:09+00:00"
+    },
+    "validation": {
+      "rows": 150033,
+      "positive_rows": 84252,
+      "first_timestamp_utc": "2000-11-22T03:06:26+00:00",
+      "last_timestamp_utc": "2000-12-10T04:20:42+00:00"
+    },
+    "test": {
+      "rows": 150032,
+      "positive_rows": 83152,
+      "first_timestamp_utc": "2000-12-10T04:20:54+00:00",
+      "last_timestamp_utc": "2003-02-28T17:49:50+00:00"
+    }
+  },
+  "training_coverage": {
+    "eligible_groups": 87983,
+    "eligible_candidate_rows": 315785,
+    "pairs": 284221
+  },
+  "validation": {
+    "coverage": {
+      "users": 1352,
+      "eligible_users": 1131,
+      "groups": 67260,
+      "eligible_groups": 18352,
+      "groups_positive_only": 28794,
+      "groups_negative_only": 20114,
+      "candidate_rows": 150033,
+      "eligible_candidate_rows": 67495,
+      "eligible_positive_rows": 35217,
+      "eligible_group_median_candidates": 3.0,
+      "eligible_groups_with_at_least_10_candidates": 236
+    },
+    "ndcg_at_10": {
+      "historical_movie_mean": 0.8506352405654991,
+      "pointwise": 0.8494340017862739,
+      "pairwise": 0.8535093605386375
+    },
+    "pairwise_minus_pointwise": 0.004075358752363579,
+    "difference_95pct_user_bootstrap_interval": [
+      0.0025054011696728213,
+      0.00561739272393108
+    ]
+  },
+  "retrospective_test": {
+    "coverage": {
+      "users": 1512,
+      "eligible_users": 1199,
+      "groups": 88347,
+      "eligible_groups": 14707,
+      "groups_positive_only": 41374,
+      "groups_negative_only": 32266,
+      "candidate_rows": 150032,
+      "eligible_candidate_rows": 48119,
+      "eligible_positive_rows": 24840,
+      "eligible_group_median_candidates": 3.0,
+      "eligible_groups_with_at_least_10_candidates": 115
+    },
+    "ndcg_at_10": {
+      "historical_movie_mean": 0.8503620803117986,
+      "pointwise": 0.8489102563143793,
+      "pairwise": 0.8534414897108319
+    },
+    "pairwise_minus_pointwise": 0.004531233396452532,
+    "difference_95pct_user_bootstrap_interval": [
+      0.002509386221351018,
+      0.006460328659933135
+    ]
+  }
+}

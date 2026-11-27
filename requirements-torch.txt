@@ -1,0 +1,3 @@
+# Optional ranking experiment. Install requirements.txt first.
+# On Windows or Linux use --index-url https://download.pytorch.org/whl/cpu.
+torch==2.10.0
